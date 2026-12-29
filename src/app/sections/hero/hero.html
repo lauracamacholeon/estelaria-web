@@ -1,0 +1,46 @@
+<section id="inicio" class="hero">
+  <div class="hero__glow" aria-hidden="true"></div>
+  <canvas #canvas class="hero__canvas" [class.is-ready]="ready()" aria-hidden="true"></canvas>
+
+  <!-- tarjetitas que orbitan la estrella: lo que hacemos -->
+  <div class="orbit" aria-hidden="true">
+    <div #card class="fc">
+      <div class="fc__row"><span class="fc__logo">N</span><div><b>Nova Burger</b><small><i class="dot"></i> Abierto ahora</small></div></div>
+      <div class="fc__item"><img class="fc__food" src="demo/doble.webp" alt="" width="512" height="512" /><div><b>Nova Doble</b><small>$24.000</small></div><span class="fc__add">+</span></div>
+    </div>
+    <div #card class="fc fc--wa">
+      <div class="fc__row"><span class="fc__wa"><app-icon name="wa" /></span><div><b>Nuevo pedido</b><small>3 productos · Domicilio</small></div></div>
+      <p class="fc__big">$58.000</p>
+    </div>
+    <div #card class="fc fc--inv">
+      <div class="fc__env"><span class="fc__seal">S</span></div>
+      <b class="fc__script">Sofía</b><small>Mis XV años · faltan 108 días</small>
+    </div>
+    <div #card class="fc">
+      <div class="fc__row"><span class="fc__ok"><app-icon name="check" /></span><div><b>Mateo y Laura</b><small>confirmaron asistencia</small></div></div>
+      <div class="fc__bar"><i></i></div><small>12 de 20 invitados</small>
+    </div>
+    <div #card class="fc fc--link">
+      <app-icon name="arrow" /><span>tunegocio.com/<b>carta</b></span>
+    </div>
+  </div>
+
+  <div class="hero__top">
+    <p class="hero__eyebrow">
+      Para
+      <span class="rot">@for (w of [word()]; track w) { <span class="rot__w">{{ w }}</span> }</span>
+    </p>
+    <h1 class="hero__title">
+      <span class="w">Cartas</span><span class="w">e</span><span class="w">invitaciones</span><br />
+      <span class="w grad">de otro planeta.</span>
+    </h1>
+  </div>
+
+  <div class="hero__bottom">
+    <p class="hero__lead">Hechas a tu medida. Listas en días. Se abren con un link.</p>
+    <div class="hero__ctas">
+      <a href="#carta" class="pill pill--solid">Carta digital <app-icon name="arrow" /></a>
+      <a href="#invitacion" class="pill">Invitación <app-icon name="arrow" /></a>
+    </div>
+  </div>
+</section>
