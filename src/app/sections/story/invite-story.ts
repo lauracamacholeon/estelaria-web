@@ -1,11 +1,10 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { wa } from '../../data/site';
 import { Icon } from '../../shared/icon';
-import { StoryBase } from './story-base';
 
 const EVENT = Date.parse('2027-04-17T16:00:00-05:00');
 
-/** Producto 2: la tarjeta de invitación. El celular muestra 4 pantallas mientras bajas. */
+/** Producto 2: la tarjeta de invitación. Carrusel de 4 pantallas: solo avanza con las flechas, los puntos o deslizando. */
 @Component({
   selector: 'app-invite-story',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -14,24 +13,37 @@ const EVENT = Date.parse('2027-04-17T16:00:00-05:00');
   host: { style: '--tone: #9b7bff; --tone-soft: rgba(155, 123, 255, .26)' },
   template: `
     <section id="invitacion" class="story">
+      <div class="sky" aria-hidden="true"><i class="sky__a"></i><i class="sky__b"></i><i class="sky__glow"></i></div>
       <div class="story__stage">
-        <span class="story__glow" aria-hidden="true" [style.transform]="'scale(' + (0.85 + progress() * 0.3) + ')'"></span>
-        <div class="story__texts">
+        <div class="story__copy">
           <p class="story__eyebrow">Tarjeta de invitación</p>
-          @for (s of steps; track s.title; let i = $index) {
-            <div class="story__text" [class.is-on]="step() === i" [attr.aria-hidden]="step() !== i">
-              <h2>{{ s.title }}</h2>
-              <p>{{ s.text }}</p>
-            </div>
-          }
+          <div class="story__texts" aria-live="polite">
+            @for (s of steps; track s.title; let i = $index) {
+              <div class="story__text" [class.is-on]="step() === i" [attr.aria-hidden]="step() !== i">
+                <h2>{{ s.title }}</h2>
+                <p>{{ s.text }}</p>
+              </div>
+            }
+          </div>
+          <div class="ctrl">
+            <button type="button" (click)="go(step() - 1)" [disabled]="step() === 0" aria-label="Anterior"><app-icon name="arrow" class="flip" /></button>
+            <span class="ctrl__n"><b>{{ step() + 1 }}</b> / {{ steps.length }}</span>
+            <button type="button" (click)="go(step() + 1)" [disabled]="step() === steps.length - 1" aria-label="Siguiente"><app-icon name="arrow" /></button>
+          </div>
+          <div class="dots">
+            @for (s of steps; track s.title; let i = $index) { <button type="button" [class.is-on]="step() === i" (click)="go(i)" [attr.aria-label]="'Paso ' + (i + 1)"></button> }
+          </div>
           <a class="pill pill--blue story__cta" [href]="waUrl" target="_blank" rel="noopener">Quiero mi tarjeta <app-icon name="arrow" /></a>
-          <div class="story__dots" aria-hidden="true">@for (s of steps; track s.title; let i = $index) { <i [class.is-on]="step() === i"></i> }</div>
         </div>
 
-        <div class="device" [style.transform]="phoneTransform()" aria-hidden="true">
+        <div class="device-wrap">
+          <div class="orbit" aria-hidden="true"><i></i></div>
+          <div class="device-float">
+          <div class="device" [style.transform]="pose()" (pointerdown)="down($event)" (pointerup)="up($event)" (pointercancel)="dragX = null">
+          <span class="shine" [class.go]="shine()" aria-hidden="true"></span>
           <div class="device__screen paper">
             <!-- 1 y 2: el sobre, cerrado y luego abierto -->
-            <div class="screen s-env" [class.is-on]="step() <= 1" [class.is-open]="step() === 1">
+            <div class="screen s-env" [class.is-on]="step() <= 1" [class.is-past]="step() > 1" [class.is-open]="step() === 1" (click)="step() === 0 && go(1)">
               <p class="hello">Para ti, con cariño</p>
               <p class="who">Familia Pérez · 4 cupos</p>
               <div class="env">
@@ -45,7 +57,7 @@ const EVENT = Date.parse('2027-04-17T16:00:00-05:00');
             </div>
 
             <!-- 3: cuenta regresiva -->
-            <div class="screen s-card" [class.is-on]="step() === 2">
+            <div class="screen s-card" [class.is-on]="step() === 2" [class.is-past]="step() > 2">
               <p class="pre">Mis XV años</p>
               <h3 class="name">Sofía</h3>
               <p class="date">Sábado 17 de abril · 4:00 p. m.</p>
@@ -69,6 +81,8 @@ const EVENT = Date.parse('2027-04-17T16:00:00-05:00');
               <div class="form"><span>Tu nombre</span><span>Personas · 2</span></div>
               <span class="btn">Confirmar asistencia</span>
             </div>
+          </div>
+          </div>
           </div>
         </div>
       </div>
@@ -122,7 +136,15 @@ const EVENT = Date.parse('2027-04-17T16:00:00-05:00');
     @keyframes pop { from { opacity: 0; transform: translateY(14px); } }
   `,
 })
-export class InviteStory extends StoryBase {
+export class InviteStory {
+  protected readonly step = signal(0);
+  protected readonly shine = signal(false);
+  dragX: number | null = null;
+  /** Pose 3D del celular en cada paso. */
+  protected readonly pose = computed(() => {
+    const p = [[-18, 6], [-6, 2], [6, 2], [18, 6]][this.step()];
+    return `perspective(1400px) rotateY(${p[0]}deg) rotateX(${p[1]}deg)`;
+  });
   readonly steps = [
     { title: 'Llega en un sobre.', text: 'Con el sello de tu inicial y el nombre de cada invitado.' },
     { title: 'Se abre como magia.', text: 'Un toque y la tarjeta sale del sobre. Así empieza la emoción.' },
@@ -142,12 +164,30 @@ export class InviteStory extends StoryBase {
   });
 
   constructor() {
-    super();
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       this.now.set(Date.now());
       const id = setInterval(() => this.now.set(Date.now()), 1000);
       destroyRef.onDestroy(() => clearInterval(id));
     });
+  }
+
+  go(i: number) {
+    const n = Math.min(this.steps.length - 1, Math.max(0, i));
+    if (n === this.step()) return;
+    this.step.set(n);
+    this.shine.set(false);
+    requestAnimationFrame(() => this.shine.set(true));
+  }
+
+  down(e: PointerEvent) {
+    this.dragX = e.clientX;
+  }
+
+  up(e: PointerEvent) {
+    if (this.dragX === null) return;
+    const dx = e.clientX - this.dragX;
+    this.dragX = null;
+    if (Math.abs(dx) > 40) this.go(this.step() + (dx < 0 ? 1 : -1));
   }
 }

@@ -86,6 +86,7 @@ export async function startGalaxy(canvas: HTMLCanvasElement): Promise<GalaxyHand
     const s = new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending })));
     s.scale.set(size, size, 1);
     s.position.set(x, y, -2.5);
+    s.visible = false; // el brillo de fondo lo hace el CSS (.hero__glow)
     scene.add(s);
     return s;
   };
